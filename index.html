@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ئەژمارکردنی غه‌رامه‌ی مۆڵەتی شۆفێری</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+        }
+        .authority-badge {
+            text-align: center;
+            font-size: 15px;
+            font-weight: bold;
+            color: #4a5568;
+            background: #e2e8f0;
+            padding: 6px 12px;
+            border-radius: 20px;
+            margin-bottom: 12px;
+            display: inline-block;
+            width: 100%;
+        }
+        .header {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #1a202c;
+            margin-bottom: 20px;
+            background: #edf2f7;
+            padding: 12px;
+            border-radius: 12px;
+        }
+        .toggle-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f7fafc;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #e2e8f0;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px; width: 26px;
+            left: 4px; bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider { background-color: #48bb78; }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        .date-section {
+            background: #fffaf0;
+            border: 1px solid #feebc8;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .date-title {
+            text-align: center;
+            color: #dd6b20;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        .date-inputs {
+            display: flex;
+            gap: 10px;
+        }
+        .date-box {
+            flex: 1;
+            text-align: center;
+        }
+        .date-box label {
+            display: block;
+            font-size: 14px;
+            color: #718096;
+            margin-bottom: 5px;
+        }
+        .date-box select, .date-box input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #2d3748;
+            background: white;
+        }
+
+        .results {
+            background: #f7fafc;
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid #e2e8f0;
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed #e2e8f0;
+            font-size: 16px;
+        }
+        .result-row:last-child { border-bottom: none; }
+        .total-row {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2b6cb0;
+        }
+        .fine-row { color: #e53e3e; font-weight: bold; }
+        .fee-row { color: #3182ce; font-weight: bold; }
+        
+        .info-text {
+            font-size: 12px;
+            color: #718096;
+            margin-top: 15px;
+            text-align: justify;
+            line-height: 1.6;
+            background: #edf2f7;
+            padding: 10px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="authority-badge">👮‍♂️ ڕێپێدراوی هاتووچۆ : ڕاستی محمد حیدر</div>
+    <div class="header">🚗 غه‌رامه‌ی مۆڵەتی شۆفێری 🚗</div>
+    
+    <div class="toggle-container">
+        <span id="status-text" style="font-weight: bold; color: #48bb78;">✓ داشكاندنی له‌ ٢٠٪ چالاکە</span>
+        <label class="switch">
+            <input type="checkbox" id="university-toggle" checked onchange="calculate()">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <div class="date-section">
+        <div class="date-title">📅 ڕێکەوتی بەسەرچوونی مۆڵەت:</div>
+        <div class="date-inputs">
+            <div class="date-box">
+                <label>ڕۆژ</label>
+                <input type="number" id="day" value="10" min="1" max="31" oninput="calculate()">
+            </div>
+            <div class="date-box">
+                <label>مانگ</label>
+                <input type="number" id="month" value="7" min="1" max="12" oninput="calculate()">
+            </div>
+            <div class="date-box">
+                <label>ساڵ</label>
+                <select id="year" onchange="calculate()">
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="results">
+        <div class="result-row total-row">
+            <span>💰 کۆی گشتی:</span>
+            <span id="total-price">0 دینار</span>
+        </div>
+        <div class="result-row fine-row">
+            <span>🔴 غرامە:</span>
+            <span id="fine-price">0 دینار</span>
+        </div>
+        <div class="result-row fee-row">
+            <span>🔵 رسومات:</span>
+            <span id="fee-price">60,000 دینار</span>
+        </div>
+        <div class="result-row" style="color: #4a5568;">
+            <span>⏳ ماوەی بەسەرچوون:</span>
+            <span id="duration-text">0 مانگ</span>
+        </div>
+    </div>
+
+    <div class="info-text">
+        ℹ️ <b>یاساکانی مۆڵەت:</b> ڕسووماتی جێگیر ٦٠,٠٠٠ دینارە. غەرامەکان بە چوار قۆناغ ئەژمار دەکرێن (پێش 3.12.2019 جێگیرە بە ١٥ هەزار، لە نێوان 4.12.2019 بۆ 6.7.2022 ساڵانەیە بە ٣٠ هەزار، لە نێوان 7.7.2022 بۆ 17.7.2022 ساڵانەیە بە ٢٠ هەزار، و لە 18.7.2022 بەدواوە مانگانەیە بە ٥ هەزار دینار).
+    </div>
+</div>
+
+<script>
+    const today = new Date();
+    const currentDay = today.getDate();
+    const currentMonth = today.getMonth() + 1; 
+    const currentYear = today.getFullYear();
+
+    document.getElementById('day').value = currentDay;
+    document.getElementById('month').value = currentMonth;
+
+    const yearSelect = document.getElementById('year');
+    for (let i = 2000; i <= 2035; i++) {
+        let option = document.createElement('option');
+        option.value = i;
+        option.text = i;
+        if (i === currentYear) option.selected = true; 
+        yearSelect.appendChild(option);
+    }
+
+    calculate();
+
+    function calculate() {
+        const isDiscount = document.getElementById('university-toggle').checked;
+        const statusText = document.getElementById('status-text');
+        
+        if(isDiscount) {
+            statusText.textContent = "✓ داشكاندنی غەرامە (٢٠٪) چالاکە";
+            statusText.style.color = "#48bb78";
+        } else {
+            statusText.textContent = "✕ داشكاندنی غەرامە (٢٠٪) ناچالاکە";
+            statusText.style.color = "#e53e3e";
+        }
+
+        const inputDay = parseInt(document.getElementById('day').value) || 1;
+        const inputMonth = parseInt(document.getElementById('month').value) || 1;
+        const inputYear = parseInt(document.getElementById('year').value);
+
+        const expiryDate = new Date(inputYear, inputMonth - 1, inputDay);
+        const currentDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        
+        // سنووری چوار قۆناغی بەروارەکان
+        const date2019 = new Date(2019, 11, 3);          // 3.12.2019
+        const date2022_Start = new Date(2022, 6, 6);     // 6.7.2022
+        const date2022_M3_Start = new Date(2022, 6, 7);  // 7.7.2022
+        const date2022_M3_End = new Date(2022, 6, 17);   // 17.7.2022
+
+        let totalMonths = 0;
+        let fine = 0;
+        let baseFee = 60000; 
+
+        if (expiryDate < currentDate) {
+            // ئەژمارکردنی گشتی مانگەکان تا بەرواری ئەمڕۆی کۆمپیوتەرەکە
+            let yearDiff = currentDate.getFullYear() - expiryDate.getFullYear();
+            let monthDiff = currentDate.getMonth() - expiryDate.getMonth();
+            let dayDiff = currentDate.getDate() - expiryDate.getDate();
+
+            totalMonths = (yearDiff * 12) + monthDiff;
+            if (dayDiff > 0) {
+                totalMonths += 1;
+            }
+            
+            // مەرجی ١: تا بەرواری 3.12.2019 (١٥ هەزار جێگیر)
+            if (expiryDate <= date2019) {
+                fine = 15000;
+            } 
+            
+            // مەرجی ٣: لە نێوان 7.7.2022 بۆ 17.7.2022 (ساڵانە ٢٠ هەزار)
+            else if (expiryDate >= date2022_M3_Start && expiryDate <= date2022_M3_End) {
+                let totalYears = currentDate.getFullYear() - expiryDate.getFullYear();
+                if (currentDate.getMonth() > expiryDate.getMonth() || 
+                   (currentDate.getMonth() === expiryDate.getMonth() && currentDate.getDate() > expiryDate.getDate())) {
+                    totalYears += 1;
+                }
+                if (totalYears === 0) totalYears = 1;
+
+                fine = totalYears * 20000;
+            }
+            
+            // مەرجی ٢: لە نێوان 4.12.2019 بۆ 6.7.2022 (ساڵانە ٣٠ هەزار)
+            else if (expiryDate > date2019 && expiryDate <= date2022_Start) {
+                let totalYears = currentDate.getFullYear() - expiryDate.getFullYear();
+                if (currentDate.getMonth() > expiryDate.getMonth() || 
+                   (currentDate.getMonth() === expiryDate.getMonth() && currentDate.getDate() > expiryDate.getDate())) {
+                    totalYears += 1;
+                }
+                if (totalYears === 0) totalYears = 1;
+
+                fine = totalYears * 30000;
+            } 
+            
+            // مەرجی ٤ (کۆتایی): لە 18.7.2022 بەرەو سەرەوە (مانگانە ٥ هەزار)
+            else {
+                const finePerMonth = 5000; 
+                fine = totalMonths * finePerMonth;
+            }
+        }
+
+        // جێبەجێکردنی داشکاندنی ٢٠٪
+        let finalFine = fine;
+        if (isDiscount) {
+            finalFine = fine * 0.8;
+        }
+
+        let totalPrice = baseFee + finalFine;
+
+        document.getElementById('duration-text').textContent = (expiryDate < currentDate ? totalMonths : 0) + " مانگ";
+        document.getElementById('fine-price').textContent = finalFine.toLocaleString() + " دینار";
+        document.getElementById('fee-price').textContent = baseFee.toLocaleString() + " دینار";
+        document.getElementById('total-price').textContent = totalPrice.toLocaleString() + " دینار";
+    }
+</script>
+
+</body>
+</html>
